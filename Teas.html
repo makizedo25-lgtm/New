@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🌍 Currency Trip Planner | Live Exchange Dashboard</title>
+  <!-- Google Fonts + simple reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (free icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.2s ease;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Light mode (white background) */
+    body.light {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Dark mode (black background) */
+    body.dark {
+      background-color: #000000;
+      color: #e2e8f0;
+    }
+
+    .app-container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* header & theme toggle */
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .title-section h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .title-section p {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+
+    .theme-toggle {
+      background: rgba(100, 116, 139, 0.15);
+      backdrop-filter: blur(4px);
+      border: none;
+      border-radius: 3rem;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: all 0.2s;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    body.light .theme-toggle {
+      background: #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    body.dark .theme-toggle {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+
+    .theme-toggle i {
+      font-size: 1.1rem;
+    }
+
+    /* control panel card */
+    .control-panel {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-end;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      transition: background 0.2s;
+    }
+
+    body.light .control-panel {
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+      border: 1px solid #eef2ff;
+    }
+
+    body.dark .control-panel {
+      background: #0a0a0a;
+      border: 1px solid #1e293b;
+    }
+
+    .input-group {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+      opacity: 0.7;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      font-size: 1.1rem;
+      border-radius: 1.2rem;
+      border: 1px solid;
+      font-family: 'Inter', monospace;
+      background: transparent;
+      color: inherit;
+      transition: 0.2s;
+    }
+
+    body.light .input-group input, body.light .input-group select {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    body.dark .input-group input, body.dark .input-group select {
+      background: #111827;
+      border-color: #334155;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    .refresh-btn {
+      background: #3b82f6;
+      border: none;
+      padding: 0.8rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      color: white;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      font-family: inherit;
+      height: fit-content;
+    }
+
+    .refresh-btn:hover {
+      background: #2563eb;
+      transform: scale(0.97);
+    }
+
+    .last-updated {
+      font-size: 0.7rem;
+      margin-left: auto;
+      align-self: center;
+      white-space: nowrap;
+      background: rgba(0,0,0,0.05);
+      padding: 0.3rem 0.8rem;
+      border-radius: 2rem;
+    }
+
+    /* Dashboard Cards Grid */
+    .cards-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.8rem;
+      margin-top: 1rem;
+    }
+
+    .currency-card {
+      border-radius: 1.8rem;
+      padding: 1.6rem 1.4rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      backdrop-filter: blur(4px);
+      border: 1px solid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.light .currency-card {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+    }
+
+    body.dark .currency-card {
+      background: #0f0f12;
+      border-color: #262626;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+    }
+
+    .currency-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px dashed;
+      padding-bottom: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .currency-symbol {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .currency-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .converted-amount {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin: 0.8rem 0;
+      word-break: break-word;
+      line-height: 1.2;
+    }
+
+    .rate-info {
+      font-size: 0.8rem;
+      background: rgba(59,130,246,0.1);
+      padding: 0.4rem 0.8rem;
+      border-radius: 2rem;
+      display: inline-block;
+      margin-top: 0.6rem;
+    }
+
+    .error-badge {
+      color: #ef4444;
+      font-size: 0.75rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+
+    i.fa, i.far, i.fas {
+      margin-right: 4px;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 1rem;
+      }
+      .converted-amount {
+        font-size: 1.8rem;
+      }
+      .refresh-btn span {
+        display: none;
+      }
+      .refresh-btn i {
+        margin-right: 0;
+      }
+      .refresh-btn {
+        padding: 0.8rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body class="light">
+<div class="app-container">
+  <div class="dashboard-header">
+    <div class="title-section">
+      <h1><i class="fas fa-globe-americas"></i> Currency Trip Planner</h1>
+      <p>Live exchange · Smart dashboard · See your budget in 3 currencies</p>
+    </div>
+    <button id="themeToggleBtn" class="theme-toggle">
+      <i class="fas fa-moon"></i> <span>Dark / Light</span>
+    </button>
+  </div>
+
+  <!-- control panel -->
+  <div class="control-panel">
+    <div class="input-group">
+      <label><i class="fas fa-coins"></i> Budget amount</label>
+      <input type="number" id="budgetAmount" value="500" step="any" min="0" placeholder="Enter amount">
+    </div>
+    <div class="input-group">
+      <label><i class="fas fa-home"></i> Home currency</label>
+      <select id="homeCurrency">
+        <option value="USD">🇺🇸 USD</option>
+        <option value="EUR">🇪🇺 EUR</option>
+        <option value="GBP">🇬🇧 GBP</option>
+        <option value="JPY">🇯🇵 JPY</option>
+        <option value="CAD">🇨🇦 CAD</option>
+        <option value="AUD">🇦🇺 AUD</option>
+        <option value="CHF">🇨🇭 CHF</option>
+        <option value="CNY">🇨🇳 CNY</option>
+        <option value="INR">🇮🇳 INR </option>
+      </select>
+    </div>
+    <button id="refreshRatesBtn" class="refresh-btn">
+      <i class="fas fa-sync-alt"></i> <span>Refresh rates</span>
+    </button>
+    <div class="last-updated" id="lastUpdatedInfo">
+      <i class="far fa-clock"></i> rates: loading...
+    </div>
+  </div>
+
+  <!-- 3 target currencies cards dashboard -->
+  <div class="cards-dashboard" id="cardsContainer">
+    <!-- cards will be injected dynamically with JS, but we keep static structure or JS generated? 
+    Better JS generate for clarity and maintainability -->
+  </div>
+  <div class="footer-note">
+    <i class="fas fa-chart-line"></i> Exchange rates via exchangerate.host (live) · Cross-rate calculation · Dashboard cards update instantly
+  </div>
+</div>
+
+<script>
+  // ----- TARGET CURRENCIES (three different ones as required)
+  const TARGET_CURRENCIES = [
+    { code: "EUR", name: "Euro", flag: "🇪🇺", symbol: "€" },
+    { code: "GBP", name: "British", flag: "🇬🇧", symbol: "£" },
+    { code: "JPY", name: "Japanese", flag: "🇯🇵", symbol: "¥" }
+  ];
+
+  // ----- STATIC FALLBACK RATES (USD base) 
+  // used as initial / fallback if fetch fails (meets static JSON practice)
+  const STATIC_RATES = {
+    USD: 1,
+    EUR: 0.92,
+    GBP: 0.79,
+    JPY: 148.35,
+    CAD: 1.36,
+    AUD: 1.51,
+    CHF: 0.88,
+    CNY: 7.19,
+    INR: 83.12,
+    // extra safety for any missing but base set
+  };
+
+  // Global state
+  let currentExchangeRates = { ...STATIC_RATES };   // start with static
+  let lastFetchTimestamp = null;
+  let isLoading = false;
+
+  // DOM elements
+  const budgetInput = document.getElementById('budgetAmount');
+  const homeCurrencySelect = document.getElementById('homeCurrency');
+  const refreshBtn = document.getElementById('refreshRatesBtn');
+  const lastUpdatedSpan = document.getElementById('lastUpdatedInfo');
+  const cardsContainer = document.getElementById('cardsContainer');
+  const themeBtn = document.getElementById('themeToggleBtn');
+
+  // --- Helper: fetch live rates from exchangerate.host (free, CORS enabled, base USD)
+  async function fetchLiveRates() {
+    if (isLoading) return;
+    isLoading = true;
+    refreshBtn.disabled = true;
+    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> <span>Fetching...</span>';
+    try {
+      const response = await fetch('https://api.exchangerate.host/latest?base=USD');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (data && data.rates) {
+        // merge rates: ensure we keep all needed currencies (including those in dropdown & targets)
+        const newRates = { ...currentExchangeRates, ...data.rates };
+        // also ensure USD base is 1 (API already does)
+        newRates.USD = 1;
+        // validate that all needed currencies exist (if any missing, keep previous rate for that key)
+        const neededCurrencies = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'CNY', 'INR'];
+        neededCurrencies.forEach(curr => {
+          if (!newRates[curr] && currentExchangeRates[curr]) {
+            newRates[curr] = currentExchangeRates[curr];
+          } else if (!newRates[curr]) {
+            // fallback to static if completely missing
+            newRates[curr] = STATIC_RATES[curr] || 1;
+          }
+        });
+        currentExchangeRates = newRates;
+        lastFetchTimestamp = new Date();
+        updateLastUpdatedText(true);
+        // optional: show success snack vibe
+      } else {
+        throw new Error("Invalid rates structure");
+      }
+    } catch (error) {
+      console.warn("Fetch error, using existing/static rates", error);
+      lastUpdatedSpan.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Offline mode (static)`;
+      // keep currentExchangeRates unchanged (already have static or previous)
+      // but we ensure it contains at least static mapping if needed
+      if (Object.keys(currentExchangeRates).length < 3) {
+        currentExchangeRates = { ...STATIC_RATES };
+      }
+      // show a temporary error message but not destructive
+      setTimeout(() => {
+        if (!lastFetchTimestamp) updateLastUpdatedText(false);
+      }, 1500);
+    } finally {
+      isLoading = false;
+      refreshBtn.disabled = false;
+      refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> <span>Refresh rates</span>';
+      // after rates update, refresh dashboard conversions
+      updateAllCards();
+    }
+  }
+
+  function updateLastUpdatedText(success) {
+    if (success && lastFetchTimestamp) {
+      const timeStr = lastFetchTimestamp.toLocaleTimeString();
+      lastUpdatedSpan.innerHTML = `<i class="far fa-clock"></i> updated: ${timeStr}`;
+    } else if (!success && !lastFetchTimestamp) {
+      lastUpdatedSpan.innerHTML = `<i class="fas fa-database"></i> using static rates`;
+    } else if (lastFetchTimestamp) {
+      const timeStr = lastFetchTimestamp.toLocaleTimeString();
+      lastUpdatedSpan.innerHTML = `<i class="far fa-clock"></i> rates: ${timeStr}`;
+    } else {
+      lastUpdatedSpan.innerHTML = `<i class="fas fa-chart-simple"></i> ready`;
+    }
+  }
+
+  // ----- Conversion math: amount * (rate_target / rate_home)
+  function convertCurrency(amount, fromCurr, toCurr, rates) {
+    if (!rates[fromCurr] || !rates[toCurr]) {
+      console.warn(`Missing rate for ${fromCurr} or ${toCurr}`);
+      return null;
+    }
+    const rateFrom = rates[fromCurr];
+    const rateTo = rates[toCurr];
+    const converted = amount * (rateTo / rateFrom);
+    return converted;
+  }
+
+  // ----- Format money nicely (2 decimals for most, but JPY can show 2 decimals for clarity)
+  function formatMoney(value, currencyCode) {
+    if (value === null || isNaN(value)) return "N/A";
+    // use maximum 2 decimals, but JPY we show integer style optionally but keep 2 decimals for consistency
+    const options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+    // for JPY some prefer no decimals, but universal 2 decimals looks clean
+    let formatted = value.toLocaleString(undefined, options);
+    if (currencyCode === 'JPY') {
+      // optionally no decimal but better keep for precise planning
+      if (Math.abs(value - Math.round(value)) < 0.01) {
+        formatted = Math.round(value).toLocaleString();
+      }
+    }
+    return formatted;
+  }
+
+  // ----- Render 3 currency cards based on current state
+  function renderCards(budget, homeCurr, rates) {
+    if (!cardsContainer) return;
+    let cardsHtml = '';
+    for (let target of TARGET_CURRENCIES) {
+      const targetCode = target.code;
+      const convertedValue = convertCurrency(budget, homeCurr, targetCode, rates);
+      let displayAmount = "⚠️ rate unavailable";
+      let rateInfoText = "";
+      let isValid = true;
+
+      if (convertedValue === null || isNaN(convertedValue)) {
+        isValid = false;
+        displayAmount = "❌ conversion error";
+        rateInfoText = "Missing exchange rate";
+      } else {
+        displayAmount = `${target.symbol} ${formatMoney(convertedValue, targetCode)}`;
+        // also compute 1 home currency = X target
+        const oneUnit = convertCurrency(1, homeCurr, targetCode, rates);
+        if (oneUnit !== null && !isNaN(oneUnit)) {
+          rateInfoText = `1 ${homeCurr} = ${formatMoney(oneUnit, targetCode)} ${targetCode}`;
+        } else {
+          rateInfoText = `rate temporarily unavailable`;
+        }
+      }
+
+      // card background nuance based on theme
+      cardsHtml += `
+        <div class="currency-card">
+          <div class="card-header">
+            <div>
+              <span class="currency-symbol">${target.flag} ${target.symbol}</span>
+              <div class="currency-name">${target.name} (${targetCode})</div>
+            </div>
+            <i class="fas fa-exchange-alt" style="opacity:0.5"></i>
+          </div>
+          <div class="converted-amount">
+            ${displayAmount}
+          </div>
+          <div class="rate-info">
+            <i class="fas fa-chart-line"></i> ${rateInfoText || "fetching live rate..."}
+          </div>
+          ${!isValid ? `<div class="error-badge"><i class="fas fa-exclamation-circle"></i> Check currency support</div>` : ''}
+        </div>
+      `;
+    }
+    cardsContainer.innerHTML = cardsHtml;
+  }
+
+  // ----- Update all cards: get current budget, home currency, rates
+  function updateAllCards() {
+    let rawBudget = parseFloat(budgetInput.value);
+    if (isNaN(rawBudget) || rawBudget < 0) rawBudget = 0;
+    const budget = rawBudget;
+    const homeCurr = homeCurrencySelect.value;
+    // ensure home currency exists in rates
+    if (!currentExchangeRates[homeCurr]) {
+      // fallback: if missing, try to assign from static?
+      if (STATIC_RATES[homeCurr]) {
+        currentExchangeRates[homeCurr] = STATIC_RATES[homeCurr];
+      } else {
+        console.warn(`Home currency ${homeCurr} missing`);
+      }
+    }
+    renderCards(budget, homeCurr, currentExchangeRates);
+  }
+
+  // ----- event listeners for live updates
+  function attachEvents() {
+    budgetInput.addEventListener('input', () => {
+      updateAllCards();
+    });
+    homeCurrencySelect.addEventListener('change', () => {
+      updateAllCards();
+    });
+    refreshBtn.addEventListener('click', async () => {
+      await fetchLiveRates();
+      updateAllCards();
+    });
+  }
+
+  // ----- Theme toggle (black / white background)
+  function initTheme() {
+    const savedTheme = localStorage.getItem('tripPlannerTheme');
+    if (savedTheme === 'dark') {
+      document.body.classList.remove('light');
+      document.body.classList.add('dark');
+    } else if (savedTheme === 'light') {
+      document.body.classList.remove('dark');
+      document.body.classList.add('light');
+    } else {
+      // default light mode (white background)
+      document.body.classList.add('light');
+      document.body.classList.remove('dark');
+    }
+    updateThemeButtonText();
+  }
+
+  function updateThemeButtonText() {
+    const isDark = document.body.classList.contains('dark');
+    const themeSpan = themeBtn.querySelector('span');
+    if (themeSpan) {
+      themeSpan.innerText = isDark ? "Light mode" : "Dark mode";
+    }
+    const icon = themeBtn.querySelector('i');
+    if (icon) {
+      if (isDark) {
+        icon.className = "fas fa-sun";
+      } else {
+        icon.className = "fas fa-moon";
+      }
+    }
+  }
+
+  function toggleTheme() {
+    if (document.body.classList.contains('light')) {
+      document.body.classList.remove('light');
+      document.body.classList.add('dark');
+      localStorage.setItem('tripPlannerTheme', 'dark');
+    } else {
+      document.body.classList.remove('dark');
+      document.body.classList.add('light');
+      localStorage.setItem('tripPlannerTheme', 'light');
+    }
+    updateThemeButtonText();
+    // re-render cards to adapt any subtle styling but not required because CSS handles bg
+    updateAllCards(); // ensures any card-specific dynamic text remains consistent
+  }
+
+  // ---- ensure that rates have all needed currencies for dropdowns
+  function ensureFullRatesCoverage() {
+    const needed = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'CNY', 'INR'];
+    let updated = false;
+    needed.forEach(curr => {
+      if (!currentExchangeRates[curr]) {
+        currentExchangeRates[curr] = STATIC_RATES[curr] || 1;
+        updated = true;
+      }
+    });
+    if (updated) {
+      updateAllCards();
+    }
+  }
+
+  // ---- initial load: fetch fresh rates, but also use static as baseline
+  async function init() {
+    initTheme();
+    attachEvents();
+    // Set static rates into state first, so cards show immediately
+    currentExchangeRates = { ...STATIC_RATES };
+    ensureFullRatesCoverage();
+    updateAllCards();
+    updateLastUpdatedText(false);
+    // fetch live data asynchronously
+    await fetchLiveRates();
+    ensureFullRatesCoverage();
+    updateAllCards();
+    // optional auto-refresh every 10 minutes? Not needed but keep consistent.
+    setInterval(async () => {
+      // gentle background update without user interruption
+      if (!isLoading) {
+        await fetchLiveRates();
+        ensureFullRatesCoverage();
+        updateAllCards();
+      }
+    }, 10 * 60 * 1000); // every 10 minutes
+  }
+
+  // theme button event
+  themeBtn.addEventListener('click', toggleTheme);
+
+  // start everything
+  init();
+</script>
+</body>
+</html>
